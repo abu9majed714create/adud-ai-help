@@ -15,7 +15,7 @@ const demo = [
 export const sendToAdud = createServerFn({ method: "POST" })
   .inputValidator((d: unknown) => Input.parse(d))
   .handler(async ({ data }) => {
-    const url = process.env["ADUD_WEBHOOK_URL"];
+    const url = process.env["ADUD_WEBHOOK_URL"] || "https://adud-ai.app.n8n.cloud/webhook-test/c9642952-8d34-4688-b50f-2f6847d300c7";
     if (!url) {
       await new Promise((r) => setTimeout(r, 900));
       const n = data.history.filter((h) => h.role === "user").length;

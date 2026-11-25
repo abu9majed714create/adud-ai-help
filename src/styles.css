@@ -71,44 +71,48 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-teal: var(--teal);
+  --color-logo: var(--logo-bg);
   --font-sans: "Cairo", "IBM Plex Sans Arabic", sans-serif;
 }
 
 :root {
+  --logo-bg: oklch(1 0 0);
   --radius: 0.75rem;
-  --background: #F4F7F9;
-  --foreground: #1E293B;
-  --card: #FFFFFF;
-  --card-foreground: #1E293B;
-  --popover: #FFFFFF;
-  --popover-foreground: #1E293B;
-  --primary: #1D4E89;
-  --primary-foreground: #FFFFFF;
-  --secondary: #E8F1FA;
-  --secondary-foreground: #1D4E89;
-  --muted: #EEF3F6;
-  --muted-foreground: #475569;
-  --accent: #E6F4EA;
-  --accent-foreground: #0F766E;
-  --teal: #0F766E;
-  --destructive: oklch(0.6 0.14 22);
-  --destructive-foreground: #FFFFFF;
-  --border: #DCE5EC;
-  --input: #DCE5EC;
-  --ring: #1D4E89;
-  --chart-1: #1D4E89; --chart-2: #0F766E; --chart-3: #475569; --chart-4: #E6F4EA; --chart-5: #E8F1FA;
-  --sidebar: #FFFFFF; --sidebar-foreground: #1E293B; --sidebar-primary: #1D4E89; --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #E8F1FA; --sidebar-accent-foreground: #1D4E89; --sidebar-border: #DCE5EC; --sidebar-ring: #1D4E89;
+  --background: oklch(0.97 0.01 160); --foreground: oklch(0.24 0.03 165);
+  --card: oklch(1 0 0); --card-foreground: oklch(0.24 0.03 165);
+  --popover: oklch(1 0 0); --popover-foreground: oklch(0.24 0.03 165);
+  --primary: oklch(0.45 0.08 165); --primary-foreground: oklch(0.98 0.01 160);
+  --secondary: oklch(0.93 0.03 160); --secondary-foreground: oklch(0.35 0.07 165);
+  --muted: oklch(0.94 0.015 160); --muted-foreground: oklch(0.48 0.03 165);
+  --accent: oklch(0.92 0.04 160); --accent-foreground: oklch(0.38 0.08 165);
+  --teal: oklch(0.5 0.08 175);
+  --destructive: oklch(0.58 0.15 25); --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.88 0.02 160); --input: oklch(0.88 0.02 160); --ring: oklch(0.45 0.08 165);
+  --chart-1: var(--primary); --chart-2: var(--teal); --chart-3: var(--muted-foreground); --chart-4: var(--accent); --chart-5: var(--secondary);
+  --sidebar: oklch(0.95 0.015 160); --sidebar-foreground: var(--foreground); --sidebar-primary: var(--primary); --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.9 0.04 160); --sidebar-accent-foreground: oklch(0.35 0.08 165); --sidebar-border: var(--border); --sidebar-ring: var(--ring);
 }
+.dark {
+  --logo-bg: oklch(0.95 0.01 160);
+  --background: oklch(0.17 0.012 165); --foreground: oklch(0.92 0.015 160);
+  --card: oklch(0.22 0.018 165); --card-foreground: oklch(0.92 0.015 160);
+  --popover: oklch(0.22 0.018 165); --popover-foreground: oklch(0.92 0.015 160);
+  --primary: oklch(0.62 0.09 162); --primary-foreground: oklch(0.15 0.02 165);
+  --secondary: oklch(0.27 0.03 165); --secondary-foreground: oklch(0.88 0.03 160);
+  --muted: oklch(0.25 0.015 165); --muted-foreground: oklch(0.7 0.02 160);
+  --accent: oklch(0.3 0.05 165); --accent-foreground: oklch(0.85 0.07 160);
+  --teal: oklch(0.68 0.08 175);
+  --destructive: oklch(0.55 0.14 25); --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.3 0.02 165); --input: oklch(0.32 0.02 165); --ring: oklch(0.62 0.09 162);
+  --sidebar: oklch(0.14 0.01 165); --sidebar-foreground: var(--foreground); --sidebar-primary: var(--primary); --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.26 0.04 165); --sidebar-accent-foreground: oklch(0.88 0.05 160); --sidebar-border: var(--border); --sidebar-ring: var(--ring);
+}
+.prose-adud p { margin: 0.35rem 0; }
+.prose-adud ul { list-style: disc; padding-inline-start: 1.25rem; margin: 0.35rem 0; }
+.prose-adud ol { list-style: decimal; padding-inline-start: 1.25rem; }
+.prose-adud strong { color: var(--color-primary); }
 
 @layer base {
-  * {
-    border-color: var(--color-border);
-  }
-
-  body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-  }
+  * { border-color: var(--color-border); }
+  body { background-color: var(--color-background); color: var(--color-foreground); font-family: var(--font-sans); }
 }

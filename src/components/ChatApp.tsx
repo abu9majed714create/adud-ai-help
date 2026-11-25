@@ -10,7 +10,7 @@ import { createSession, deleteSession, getSession, loadSessions, newId, saveMess
 const WELCOME = "أهلاً بك في «عَضُد». هذه مساحة آمنة ومجهولة الهوية تماماً، لا نطلب اسمك ولا أي بيانات شخصية. خذ وقتك، واكتب ما تشعر به حين تكون جاهزاً.";
 
 function Brand({ size = "h-10 w-10" }: { size?: string }) {
-  return <img src={logo.url} alt="شعار عَضُد" className={`${size} shrink-0 rounded-full bg-logo p-0.5 object-contain`} />;
+  return <img src={logo.url} alt="شعار عَضُد" className={`${size} shrink-0 rounded-[28%] object-contain ring-1 ring-primary/25`} />;
 }
 
 export function ChatApp({ sessionId }: { sessionId: string }) {

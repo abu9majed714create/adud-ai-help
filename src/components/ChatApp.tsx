@@ -22,6 +22,7 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
   const [busy, setBusy] = useState(false);
   const [dark, setDark] = useState(true);
   const [side, setSide] = useState(false);
+  const [deskOpen, setDeskOpen] = useState(true);
   const [breath, setBreath] = useState(false);
   const busyRef = useRef(false);
   const msgsRef = useRef<Msg[]>([]);
@@ -100,7 +101,8 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground">
       {side && <div className="fixed inset-0 z-30 bg-background/70 md:hidden" onClick={() => setSide(false)} />}
-      <aside className={`fixed inset-y-0 right-0 z-40 flex w-72 flex-col border-l border-border bg-sidebar text-sidebar-foreground transition-transform md:static md:translate-x-0 ${side ? "translate-x-0" : "translate-x-full"}`}>
+      <aside className={`fixed inset-y-0 right-0 z-40 flex w-72 flex-col border-l border-border bg-sidebar text-sidebar-foreground transition-transform md:static md:translate-x-0 ${side ? "translate-x-0" : "translate-x-full"} ${deskOpen ? "" : "md:hidden"}`}>
+        <div className="flex items-center gap-3 border-b border-border px-4 py-3"><Brand /><div className="flex items-baseline gap-2"><span className="text-xl font-extrabold text-primary">عَضُد</span><span className="text-xs font-bold text-muted-foreground" dir="ltr">ADUD AI</span></div></div>
         <div className="flex items-center justify-between p-4">
           <button onClick={newSession} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground transition hover:opacity-90">
             <Plus className="h-5 w-5" /> جلسة جديدة
@@ -131,7 +133,7 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-3 border-b border-border bg-card/80 px-4 py-3 backdrop-blur">
-          <button onClick={() => setSide(true)} className="rounded-lg p-2 md:hidden" aria-label="القائمة"><Menu className="h-5 w-5" /></button>
+          <button onClick={() => { setSide((v) => !v); setDeskOpen((v) => !v); }} className="rounded-lg p-2 hover:bg-muted" aria-label="فتح أو إغلاق القائمة"><Menu className="h-5 w-5" /></button>
           <Brand />
           <div className="min-w-0">
             <div className="flex items-baseline gap-2"><span className="text-xl font-extrabold text-primary">عَضُد</span><span className="text-xs font-bold text-muted-foreground" dir="ltr">ADUD AI</span></div>

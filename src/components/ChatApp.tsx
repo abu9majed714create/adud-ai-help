@@ -1,11 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
-import { Menu, Moon, Plus, RotateCw, Send, Sun, Trash2, Wind, X } from "lucide-react";
+import { Check, Menu, Moon, Pencil, Plus, RotateCw, Send, Sun, Trash2, Wind, X } from "lucide-react";
 import logo from "@/assets/adud-logo.png.asset.json";
 import { BreathingDialog } from "@/components/BreathingDialog";
 import { sendToAdud } from "@/lib/chat.functions";
-import { createSession, deleteSession, getSession, loadSessions, newId, saveMessages, type Msg, type Session } from "@/lib/sessions";
+import { createSession, deleteSession, getSession, loadSessions, newId, renameSession, saveMessages, type Msg, type Session } from "@/lib/sessions";
 
 const WELCOME = "أهلاً بك في «عَضُد». هذه مساحة آمنة ومجهولة الهوية تماماً، لا نطلب اسمك ولا أي بيانات شخصية. خذ وقتك، واكتب ما تشعر به حين تكون جاهزاً.";
 
@@ -24,6 +24,9 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
   const [side, setSide] = useState(false);
   const [deskOpen, setDeskOpen] = useState(true);
   const [breath, setBreath] = useState(false);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editVal, setEditVal] = useState("");
+  const saveName = () => { if (editId && editVal.trim()) renameSession(editId, editVal); setEditId(null); };
   const busyRef = useRef(false);
   const msgsRef = useRef<Msg[]>([]);
   const endRef = useRef<HTMLDivElement>(null);
@@ -123,8 +126,19 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
           <ul className="space-y-1">
             {sessions.map((s) => (
               <li key={s.sessionId} className={`group flex items-center rounded-lg ${s.sessionId === sessionId ? "bg-sidebar-accent text-sidebar-accent-foreground" : "hover:bg-muted"}`}>
-                <Link to="/s/$sessionId" params={{ sessionId: s.sessionId }} className="min-w-0 flex-1 truncate px-3 py-2 text-sm">{s.title}</Link>
-                <button onClick={() => remove(s.sessionId)} aria-label="حذف الجلسة" className="p-2 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                {editId === s.sessionId ? (
+                  <form className="flex min-w-0 flex-1 items-center" onSubmit={(e) => { e.preventDefault(); saveName(); }}>
+                    <input autoFocus onFocus={(e) => e.currentTarget.select()} value={editVal} maxLength={60} onChange={(e) => setEditVal(e.target.value)}
+                      onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); setEditId(null); } }}
+                      aria-label="اسم الجلسة" className="min-w-0 flex-1 rounded-md border border-input bg-background px-2 py-1.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-ring/40" />
+                    <button type="submit" aria-label="حفظ الاسم" className="p-2 text-primary"><Check className="h-4 w-4" /></button>
+                    <button type="button" onClick={() => setEditId(null)} aria-label="إلغاء التعديل" className="p-2 text-muted-foreground"><X className="h-4 w-4" /></button>
+                  </form>
+                ) : (<>
+                  <Link to="/s/$sessionId" params={{ sessionId: s.sessionId }} className="min-w-0 flex-1 truncate px-3 py-2 text-sm">{s.title}</Link>
+                  <button onClick={() => { setEditId(s.sessionId); setEditVal(s.title); }} aria-label="تعديل اسم الجلسة" className="p-2 text-muted-foreground hover:text-primary"><Pencil className="h-4 w-4" /></button>
+                  <button onClick={() => remove(s.sessionId)} aria-label="حذف الجلسة" className="p-2 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                </>)}
               </li>
             ))}
           </ul>
@@ -137,9 +151,10 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-3 border-b border-border bg-card/80 px-4 py-3 backdrop-blur">
           <button onClick={() => { setBreath(false); if (window.matchMedia("(min-width: 768px)").matches) setDeskOpen((v) => !v); else setSide(true); }} className={`rounded-lg p-2 hover:bg-muted ${side ? "max-md:hidden" : ""}`} aria-label="فتح أو إغلاق القائمة">
-            <Menu className={`h-5 w-5 transition-transform duration-300 ${side ? "rotate-0" : "rotate-90"} ${deskOpen ? "md:rotate-0" : "md:rotate-90"}`} />
+            <Menu className={`h-5 w-5 transition-transform duration-300 rotate-0 ${deskOpen ? "md:rotate-90" : "md:rotate-0"}`} />
           </button>
           <Brand />
+          <button onClick={() => { if (window.confirm("هل تريد حذف هذه الجلسة؟")) remove(sessionId); }} aria-label="حذف الجلسة الحالية" className="rounded-lg border border-border p-2 text-muted-foreground hover:text-destructive md:hidden"><Trash2 className="h-4 w-4" /></button>
           <div className="min-w-0">
             <div className="flex items-baseline gap-2"><span className="text-xl font-extrabold text-primary">عَضُد</span><span className="text-xs font-bold text-muted-foreground" dir="ltr">ADUD AI</span></div>
             <span className="inline-block rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">مجهول الهوية • جلسة مؤقتة</span>

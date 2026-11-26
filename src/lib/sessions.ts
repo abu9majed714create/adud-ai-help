@@ -5,7 +5,7 @@ export type Msg = {
   at: number;
   status?: "pending" | "sending" | "sent" | "failed";
 };
-export type Session = { sessionId: string; createdAt: number; updatedAt?: number; title: string; messages: Msg[] };
+export type Session = { sessionId: string; createdAt: number; updatedAt?: number; title: string; renamed?: boolean; messages: Msg[] };
 
 const KEY = "adud_sessions";
 export const TTL = 24 * 60 * 60 * 1000;
@@ -58,10 +58,20 @@ export function saveMessages(id: string, messages: Msg[]) {
   s.messages = messages;
   s.updatedAt = Date.now();
   const first = messages.find((m) => m.role === "user");
-  if (first) s.title = first.text.slice(0, 40);
+  if (first && !s.renamed) s.title = first.text.slice(0, 40);
   saveAll(list);
 }
 
 export function deleteSession(id: string) {
   saveAll(loadSessions().filter((s) => s.sessionId !== id));
+}
+
+export function renameSession(id: string, title: string) {
+  const t = title.trim().slice(0, 60);
+  if (!t) return;
+  const list = loadSessions();
+  const s = list.find((x) => x.sessionId === id);
+  if (!s) return;
+  s.title = t; s.renamed = true;
+  saveAll(list);
 }

@@ -45,8 +45,8 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
   useEffect(() => {
     const stored = localStorage.getItem("adud_theme");
     setDark(stored !== "light");
-    taRef.current?.focus();
   }, []);
+  useEffect(() => { if (loaded) taRef.current?.focus(); }, [loaded]);
   useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs, busy]);
 
@@ -93,21 +93,24 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
   };
 
   const retry = (id: string) => update((all) => all.map((m) => (m.id === id ? { ...m, status: "pending" } : m)));
-  const newSession = () => { const s = createSession(); setSide(false); void navigate({ to: "/s/$sessionId", params: { sessionId: s.sessionId } }); };
+  const newSession = () => {
+    setBreath(false);
+    if (!msgsRef.current.some((m) => m.role === "user")) { setSide(false); taRef.current?.focus(); return; }
+    const s = createSession(); setSide(false); void navigate({ to: "/s/$sessionId", params: { sessionId: s.sessionId } }); };
   const remove = (id: string) => { deleteSession(id); if (id === sessionId) void navigate({ to: "/", replace: true }); };
   const toggleTheme = () => { const d = !dark; setDark(d); localStorage.setItem("adud_theme", d ? "dark" : "light"); };
   const quickExit = () => window.location.replace("https://www.google.com");
 
   return (
     <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground">
-      {side && <div className="fixed inset-0 z-30 bg-background/70 md:hidden" onClick={() => setSide(false)} />}
-      <aside className={`fixed inset-y-0 right-0 z-40 flex w-72 flex-col border-l border-border bg-sidebar text-sidebar-foreground transition-transform md:static md:translate-x-0 ${side ? "translate-x-0" : "translate-x-full"} ${deskOpen ? "" : "md:hidden"}`}>
+      {side && <div className="fixed inset-0 z-30 bg-background/80 backdrop-blur-sm md:hidden" onClick={() => setSide(false)} />}
+      <aside onPointerDownCapture={() => setBreath(false)} className={`fixed inset-y-0 right-0 z-40 flex w-72 flex-col border-l border-border bg-sidebar text-sidebar-foreground transition-transform md:static md:translate-x-0 ${side ? "translate-x-0" : "translate-x-full"} ${deskOpen ? "" : "md:hidden"}`}>
         <div className="flex items-center gap-3 border-b border-border px-4 py-3"><Brand /><div className="flex items-baseline gap-2"><span className="text-xl font-extrabold text-primary">عَضُد</span><span className="text-xs font-bold text-muted-foreground" dir="ltr">ADUD AI</span></div></div>
         <div className="flex items-center justify-between p-4">
           <button onClick={newSession} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 font-bold text-primary-foreground transition hover:opacity-90">
             <Plus className="h-5 w-5" /> جلسة جديدة
           </button>
-          <button onClick={() => setSide(false)} className="mr-2 rounded-lg p-2 md:hidden" aria-label="إغلاق القائمة"><X className="h-5 w-5" /></button>
+          <button onClick={() => setSide(false)} className="mr-2 rounded-lg border border-border p-2 hover:bg-muted md:hidden" aria-label="إغلاق القائمة"><X className="h-5 w-5" /></button>
         </div>
         <div className="px-4">
           <p className="mb-2 text-xs font-semibold text-muted-foreground">دعم فوري</p>
@@ -120,7 +123,7 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
           <ul className="space-y-1">
             {sessions.map((s) => (
               <li key={s.sessionId} className={`group flex items-center rounded-lg ${s.sessionId === sessionId ? "bg-sidebar-accent text-sidebar-accent-foreground" : "hover:bg-muted"}`}>
-                <Link to="/s/$sessionId" params={{ sessionId: s.sessionId }} onClick={() => setSide(false)} className="min-w-0 flex-1 truncate px-3 py-2 text-sm">{s.title}</Link>
+                <Link to="/s/$sessionId" params={{ sessionId: s.sessionId }} className="min-w-0 flex-1 truncate px-3 py-2 text-sm">{s.title}</Link>
                 <button onClick={() => remove(s.sessionId)} aria-label="حذف الجلسة" className="p-2 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
               </li>
             ))}
@@ -133,7 +136,9 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center gap-3 border-b border-border bg-card/80 px-4 py-3 backdrop-blur">
-          <button onClick={() => { setSide((v) => !v); setDeskOpen((v) => !v); }} className="rounded-lg p-2 hover:bg-muted" aria-label="فتح أو إغلاق القائمة"><Menu className="h-5 w-5" /></button>
+          <button onClick={() => { setBreath(false); if (window.matchMedia("(min-width: 768px)").matches) setDeskOpen((v) => !v); else setSide(true); }} className={`rounded-lg p-2 hover:bg-muted ${side ? "max-md:hidden" : ""}`} aria-label="فتح أو إغلاق القائمة">
+            <Menu className={`h-5 w-5 transition-transform duration-300 ${side ? "rotate-0" : "rotate-90"} ${deskOpen ? "md:rotate-0" : "md:rotate-90"}`} />
+          </button>
           <Brand />
           <div className="min-w-0">
             <div className="flex items-baseline gap-2"><span className="text-xl font-extrabold text-primary">عَضُد</span><span className="text-xs font-bold text-muted-foreground" dir="ltr">ADUD AI</span></div>

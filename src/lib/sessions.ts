@@ -5,13 +5,13 @@ export type Msg = {
   at: number;
   status?: "pending" | "sending" | "sent" | "failed";
 };
-export type Session = { sessionId: string; createdAt: number; title: string; messages: Msg[] };
+export type Session = { sessionId: string; createdAt: number; updatedAt?: number; title: string; messages: Msg[] };
 
 const KEY = "adud_sessions";
 export const TTL = 24 * 60 * 60 * 1000;
 
 export function isExpired(s: Session, now = Date.now()) {
-  return now - s.createdAt >= TTL;
+  return now - Math.max(s.createdAt, s.updatedAt ?? 0) >= TTL;
 }
 
 export function loadSessions(): Session[] {
@@ -35,7 +35,13 @@ export function newId() {
   return crypto.randomUUID().replace(/-/g, "").slice(0, 16);
 }
 
+export function isEmpty(s: Session) {
+  return !s.messages.some((m) => m.role === "user");
+}
+
 export function createSession(): Session {
+  const existing = loadSessions().find(isEmpty);
+  if (existing) return existing;
   const s: Session = { sessionId: newId(), createdAt: Date.now(), title: "جلسة جديدة", messages: [] };
   saveAll([s, ...loadSessions()]);
   return s;
@@ -50,6 +56,7 @@ export function saveMessages(id: string, messages: Msg[]) {
   const s = list.find((x) => x.sessionId === id);
   if (!s) return;
   s.messages = messages;
+  s.updatedAt = Date.now();
   const first = messages.find((m) => m.role === "user");
   if (first) s.title = first.text.slice(0, 40);
   saveAll(list);

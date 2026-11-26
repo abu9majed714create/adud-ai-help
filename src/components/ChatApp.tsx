@@ -1,11 +1,11 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
-import { Check, Menu, Moon, Pencil, Plus, RotateCw, Send, Sun, Wind, X } from "lucide-react";
+import { Check, Menu, Moon, Pencil, Plus, RotateCw, Send, Sun, Trash2, Wind, X } from "lucide-react";
 import logo from "@/assets/adud-logo.png.asset.json";
 import { BreathingDialog } from "@/components/BreathingDialog";
 import { sendToAdud } from "@/lib/chat.functions";
-import { createSession, getSession, loadSessions, newId, renameSession, saveMessages, type Msg, type Session } from "@/lib/sessions";
+import { createSession, deleteSession, getSession, loadSessions, newId, renameSession, saveMessages, type Msg, type Session } from "@/lib/sessions";
 
 const WELCOME = "أهلاً بك في «عَضُد». هذه مساحة آمنة ومجهولة الهوية تماماً، لا نطلب اسمك ولا أي بيانات شخصية. خذ وقتك، واكتب ما تشعر به حين تكون جاهزاً.";
 
@@ -96,6 +96,11 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
   };
 
   const retry = (id: string) => update((all) => all.map((m) => (m.id === id ? { ...m, status: "pending" } : m)));
+  const removeSession = (id: string) => {
+    deleteSession(id);
+    setSessions(loadSessions());
+    if (id === sessionId) { setSide(false); void navigate({ to: "/" }); }
+  };
   const newSession = () => {
     setBreath(false);
     if (!msgsRef.current.some((m) => m.role === "user")) { setSide(false); taRef.current?.focus(); return; }
@@ -139,6 +144,7 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
                 ) : (<>
                   <Link to="/s/$sessionId" params={{ sessionId: s.sessionId }} className="min-w-0 flex-1 truncate px-3 py-2 text-sm">{s.title}</Link>
                   <button onClick={() => { setEditId(s.sessionId); setEditVal(s.title); }} aria-label="تعديل اسم الجلسة" className="p-2 text-muted-foreground hover:text-primary"><Pencil className="h-4 w-4" /></button>
+                  <button onClick={() => removeSession(s.sessionId)} aria-label="حذف الجلسة" className="p-2 text-muted-foreground hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
                 </>)}
               </li>
             ))}

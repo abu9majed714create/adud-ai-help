@@ -33,8 +33,8 @@ describe("Deleting a session from «الجلسات الأخيرة»", () => {
 
     deleteSession("bbb");
 
-    const [left] = loadSessions();
-    expect(left.sessionId).toBe("aaa");
-    expect(left.messages.map((m) => m.text)).toEqual(["رسالة الأولى"]);
+    const left = loadSessions()[0];
+    expect(left?.sessionId).toBe("aaa");
+    expect(left?.messages.map((m) => m.text)).toEqual(["رسالة الأولى"]);
   });
 });

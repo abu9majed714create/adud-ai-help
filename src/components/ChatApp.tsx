@@ -10,7 +10,7 @@ import { createSession, deleteSession, getSession, loadSessions, newId, renameSe
 export const WELCOMES = [
   "أهلاً بك في مساحة «عَضُد» الآمنة والسرية تماماً، دون أي بيانات شخصية. الخطأ ليس عليك فيما تمر به، ولكل مشكلة مخرج — اكتب ما يقلقك متى ما شعرت بالراحة.",
   "مساحة هادئة وسرية لدعمك نفسياً وأمنياً وتقنياً دون طلب أي معلومات تعريفية. خذ نفساً، لست وحدك، ويمكنك البدء بوصف عام لما تواجهه الآن.",
-  "أهلاً بك في «عَضُد»؛ خصوصيتك محفوظة بالكامل ولست ملزماً بمشاركة أي بيانات شخصية، مع إمكانية المغادرة الفورية عبر زر «خروج سريع» في أي وقت. شاركني ما يضغط عليك بهدوء.",
+  "أهلاً بك، لست وحدك. «عَضُد» مساحة آمنة وسرية تحفظ خصوصيتك بالكامل، وندعمك فيها بهدوء دون أي بيانات شخصية. اكتب لي ما يقلقك الآن متى ما حبيت.",
 ];
 export function welcomeFor(id: string) {
   let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
@@ -118,7 +118,11 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
       return out;
     });
   };
-  const deleteMsg = (id: string) => update((all) => all.filter((m) => m.id !== id));
+  const deleteMsg = (id: string) => update((all) => {
+    const i = all.findIndex((m) => m.id === id);
+    if (i < 0) return all;
+    return all.filter((_, j) => j !== i && !(j === i + 1 && all[j]!.role === "bot"));
+  });
   const regenerate = (botId: string) => update((all) => {
     const i = all.findIndex((m) => m.id === botId);
     const u = all.slice(0, i).reverse().find((m) => m.role === "user");
@@ -232,6 +236,7 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
                   {msgEdit !== m.id && m.status !== "sending" && (
                     <div className={`mt-1 ${actionsCls}`}>
                       <button onClick={() => { setMsgEdit(m.id); setMsgVal(m.text); }} aria-label="تعديل الرسالة" className={iconBtn}><Pencil className="h-3.5 w-3.5" /></button>
+                      <CopyBtn text={m.text} />
                       <button onClick={() => deleteMsg(m.id)} aria-label="حذف الرسالة" className={iconBtn}><Trash2 className="h-3.5 w-3.5" /></button>
                     </div>
                   )}
@@ -268,9 +273,6 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
 }
 
 function BotBubble({ text, actions, onRegenerate, disabled }: { text: string; actions?: boolean; onRegenerate?: () => void; disabled?: boolean }) {
-  const [copied, setCopied] = useState(false);
-  useEffect(() => { if (!copied) return; const t = setTimeout(() => setCopied(false), 5500); return () => clearTimeout(t); }, [copied]);
-  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); } catch { /* ignore */ } };
   return (
     <div className="group flex items-start gap-3">
       <Brand size="h-8 w-8" />
@@ -281,10 +283,17 @@ function BotBubble({ text, actions, onRegenerate, disabled }: { text: string; ac
         {actions && (
           <div className="mt-1 flex items-center gap-1">
             <button onClick={onRegenerate} disabled={disabled} aria-label="إعادة إنشاء الرد" className={iconBtn}><RotateCw className="h-3.5 w-3.5" /></button>
-            <button onClick={copy} aria-label={copied ? "تم النسخ" : "نسخ الرد"} className={iconBtn}>{copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}</button>
+            <CopyBtn text={text} label="نسخ الرد" />
           </div>
         )}
       </div>
     </div>
   );
+}
+
+function CopyBtn({ text, label = "نسخ الرسالة" }: { text: string; label?: string }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => { if (!copied) return; const t = setTimeout(() => setCopied(false), 5500); return () => clearTimeout(t); }, [copied]);
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); } catch { /* ignore */ } };
+  return <button onClick={copy} aria-label={copied ? "تم النسخ" : label} className={iconBtn}>{copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}</button>;
 }

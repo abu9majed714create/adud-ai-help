@@ -1,13 +1,23 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
-import { Check, Menu, Moon, Pencil, Plus, RotateCw, Send, Sun, Trash2, Wind, X } from "lucide-react";
+import { Check, Copy, Menu, Moon, Pencil, Plus, RotateCw, Send, Sun, Trash2, Wind, X } from "lucide-react";
 import logo from "@/assets/adud-logo.png.asset.json";
 import { BreathingDialog } from "@/components/BreathingDialog";
 import { sendToAdud } from "@/lib/chat.functions";
 import { createSession, deleteSession, getSession, loadSessions, newId, renameSession, saveMessages, type Msg, type Session } from "@/lib/sessions";
 
-const WELCOME = "أهلاً بك في «عَضُد». هذه مساحة آمنة ومجهولة الهوية تماماً، لا نطلب اسمك ولا أي بيانات شخصية. خذ وقتك، واكتب ما تشعر به حين تكون جاهزاً.";
+export const WELCOMES = [
+  "أهلاً بك في مساحة «عَضُد» الآمنة والسرية تماماً، دون أي بيانات شخصية. الخطأ ليس عليك فيما تمر به، ولكل مشكلة مخرج — اكتب ما يقلقك متى ما شعرت بالراحة.",
+  "مساحة هادئة وسرية لدعمك نفسياً وأمنياً وتقنياً دون طلب أي معلومات تعريفية. خذ نفساً، لست وحدك، ويمكنك البدء بوصف عام لما تواجهه الآن.",
+  "أهلاً بك في «عَضُد»؛ خصوصيتك محفوظة بالكامل ولست ملزماً بمشاركة أي بيانات شخصية، مع إمكانية المغادرة الفورية عبر زر «خروج سريع» في أي وقت. شاركني ما يضغط عليك بهدوء.",
+];
+export function welcomeFor(id: string) {
+  let h = 0; for (const c of id) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return WELCOMES[h % WELCOMES.length]!;
+}
+const actionsCls = "flex items-center gap-1 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-within:opacity-100";
+const iconBtn = "rounded-md p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40";
 
 function Brand({ size = "h-10 w-10" }: { size?: string }) {
   return <img src={logo.url} alt="شعار عَضُد" className={`${size} shrink-0 rounded-[28%] object-contain ring-1 ring-primary/25`} />;
@@ -95,6 +105,26 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
     taRef.current?.focus();
   };
 
+  const [msgEdit, setMsgEdit] = useState<string | null>(null);
+  const [msgVal, setMsgVal] = useState("");
+  const saveMsg = () => {
+    const t = msgVal.trim(); const id = msgEdit; setMsgEdit(null);
+    if (!id || !t) return;
+    update((all) => {
+      const i = all.findIndex((m) => m.id === id);
+      if (i < 0) return all;
+      const out = all.map((m) => (m.id === id ? { ...m, text: t.slice(0, 4000), status: "pending" as const } : m));
+      if (out[i + 1]?.role === "bot") out.splice(i + 1, 1);
+      return out;
+    });
+  };
+  const deleteMsg = (id: string) => update((all) => all.filter((m) => m.id !== id));
+  const regenerate = (botId: string) => update((all) => {
+    const i = all.findIndex((m) => m.id === botId);
+    const u = all.slice(0, i).reverse().find((m) => m.role === "user");
+    if (i < 0 || !u) return all;
+    return all.filter((m) => m.id !== botId).map((m) => (m.id === u.id ? { ...m, status: "pending" as const } : m));
+  });
   const retry = (id: string) => update((all) => all.map((m) => (m.id === id ? { ...m, status: "pending" } : m)));
   const removeSession = (id: string) => {
     deleteSession(id);
@@ -175,16 +205,34 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
 
         <main className="flex-1 overflow-y-auto">
           <div className="mx-auto max-w-3xl space-y-5 px-4 py-6">
-            <BotBubble text={WELCOME} />
+            <BotBubble text={welcomeFor(sessionId)} />
             {msgs.map((m) =>
-              m.role === "bot" ? <BotBubble key={m.id} text={m.text} /> : (
-                <div key={m.id} className="flex flex-col items-start">
-                  <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-sm bg-primary px-4 py-3 leading-relaxed text-primary-foreground">{m.text}</div>
+              m.role === "bot" ? <BotBubble key={m.id} text={m.text} actions onRegenerate={() => regenerate(m.id)} disabled={busy} /> : (
+                <div key={m.id} className="group flex flex-col items-start">
+                  {msgEdit === m.id ? (
+                    <form onSubmit={(e) => { e.preventDefault(); saveMsg(); }} className="w-full max-w-[85%] space-y-2">
+                      <textarea autoFocus value={msgVal} maxLength={4000} onChange={(e) => setMsgVal(e.target.value)} rows={3}
+                        onKeyDown={(e) => { if (e.key === "Escape") setMsgEdit(null); if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); saveMsg(); } }}
+                        aria-label="تعديل الرسالة" className="w-full resize-none rounded-xl border border-input bg-card px-3 py-2 text-foreground outline-none focus:ring-2 focus:ring-ring/40" />
+                      <div className="flex gap-2">
+                        <button type="submit" disabled={!msgVal.trim()} className="rounded-lg bg-primary px-3 py-1.5 text-sm font-bold text-primary-foreground disabled:opacity-40">حفظ</button>
+                        <button type="button" onClick={() => setMsgEdit(null)} className="rounded-lg border border-border px-3 py-1.5 text-sm hover:bg-muted">إلغاء</button>
+                      </div>
+                    </form>
+                  ) : (
+                    <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tr-sm bg-primary px-4 py-3 leading-relaxed text-primary-foreground">{m.text}</div>
+                  )}
                   {m.status === "pending" && <span className="mt-1 text-xs text-muted-foreground">في الانتظار…</span>}
                   {m.status === "failed" && (
                     <div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                       تعذّر الوصول إلى «عَضُد» مؤقتاً، رسالتك محفوظة.
                       <button onClick={() => retry(m.id)} className="inline-flex items-center gap-1 rounded-lg border border-border px-2 py-1 font-semibold text-foreground hover:bg-muted"><RotateCw className="h-3 w-3" /> إعادة المحاولة</button>
+                    </div>
+                  )}
+                  {msgEdit !== m.id && m.status !== "sending" && (
+                    <div className={`mt-1 ${actionsCls}`}>
+                      <button onClick={() => { setMsgEdit(m.id); setMsgVal(m.text); }} aria-label="تعديل الرسالة" className={iconBtn}><Pencil className="h-3.5 w-3.5" /></button>
+                      <button onClick={() => deleteMsg(m.id)} aria-label="حذف الرسالة" className={iconBtn}><Trash2 className="h-3.5 w-3.5" /></button>
                     </div>
                   )}
                 </div>
@@ -219,12 +267,23 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
   );
 }
 
-function BotBubble({ text }: { text: string }) {
+function BotBubble({ text, actions, onRegenerate, disabled }: { text: string; actions?: boolean; onRegenerate?: () => void; disabled?: boolean }) {
+  const [copied, setCopied] = useState(false);
+  useEffect(() => { if (!copied) return; const t = setTimeout(() => setCopied(false), 5500); return () => clearTimeout(t); }, [copied]);
+  const copy = async () => { try { await navigator.clipboard.writeText(text); setCopied(true); } catch { /* ignore */ } };
   return (
-    <div className="flex items-start gap-3">
+    <div className="group flex items-start gap-3">
       <Brand size="h-8 w-8" />
-      <div className="prose-adud max-w-[85%] rounded-2xl rounded-tl-sm bg-card px-4 py-3 leading-relaxed text-card-foreground">
-        <ReactMarkdown>{text}</ReactMarkdown>
+      <div className="max-w-[85%]">
+        <div className="prose-adud rounded-2xl rounded-tl-sm bg-card px-4 py-3 leading-relaxed text-card-foreground">
+          <ReactMarkdown>{text}</ReactMarkdown>
+        </div>
+        {actions && (
+          <div className="mt-1 flex items-center gap-1">
+            <button onClick={onRegenerate} disabled={disabled} aria-label="إعادة إنشاء الرد" className={iconBtn}><RotateCw className="h-3.5 w-3.5" /></button>
+            <button onClick={copy} aria-label={copied ? "تم النسخ" : "نسخ الرد"} className={iconBtn}>{copied ? <Check className="h-3.5 w-3.5 text-primary" /> : <Copy className="h-3.5 w-3.5" />}</button>
+          </div>
+        )}
       </div>
     </div>
   );

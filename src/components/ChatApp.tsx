@@ -197,7 +197,7 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
           <Brand />
           <div className="min-w-0">
             <div className="flex items-baseline gap-2"><span className="text-xl font-extrabold text-primary">عَضُد</span><span className="text-xs font-bold text-muted-foreground" dir="ltr">ADUD AI</span></div>
-            <span className="inline-block rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground">مجهول الهوية • جلسة مؤقتة</span>
+            <span className="inline-block max-w-full truncate rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-accent-foreground max-md:max-w-[52vw] max-md:bg-accent/50 max-md:px-1.5 max-md:py-0.5 max-md:text-[10px] max-md:font-medium max-md:text-muted-foreground">مجهول الهوية • جلسة مؤقتة</span>
           </div>
           <div className="mr-auto flex items-center gap-2">
             <button onClick={toggleTheme} aria-label="تبديل الوضع" className="rounded-xl border border-border p-2.5 transition hover:bg-muted">
@@ -256,8 +256,8 @@ export function ChatApp({ sessionId }: { sessionId: string }) {
           <form onSubmit={submit} className="mx-auto flex max-w-3xl items-end gap-2 rounded-2xl border border-input bg-card p-2 focus-within:ring-2 focus-within:ring-ring/40">
             <textarea ref={taRef} rows={1} disabled={!loaded} value={input} maxLength={4000} onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
-              placeholder="اكتب ما يثقل كاهلك هنا بهدوء... لا نطلب اسماً أو أي بيانات شخصية"
-              className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-foreground outline-none placeholder:text-muted-foreground" />
+              placeholder="شارك ما يقلقك هنا... أنا معك"
+              className="max-h-40 min-h-11 flex-1 resize-none bg-transparent px-3 py-2.5 text-foreground outline-none placeholder:text-muted-foreground max-md:placeholder:whitespace-nowrap" />
             <button type="submit" disabled={!input.trim()} aria-label="إرسال" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground transition hover:opacity-90 disabled:opacity-40">
               <Send className="h-5 w-5 -scale-x-100" />
             </button>

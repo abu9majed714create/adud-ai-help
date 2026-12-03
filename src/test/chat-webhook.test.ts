@@ -15,7 +15,7 @@ afterEach(() => {
 
 describe("Production chat webhook", () => {
   it("posts the session, message and history to the configured production endpoint", async () => {
-    const url = "https://adud-ai.app.n8n.cloud/webhook/c9642952-8d34-4688-b50f-2f6847d300c7";
+    const url = "https://adua.app.n8n.cloud/webhook/6e5c33fc-3e2e-4c3c-92c3-b3191a17c568";
     vi.stubEnv("ADUD_WEBHOOK_URL", url);
     const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ output: "أهلاً بك" })));
     vi.stubGlobal("fetch", fetchMock);
